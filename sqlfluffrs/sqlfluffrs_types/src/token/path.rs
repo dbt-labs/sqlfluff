@@ -6,5 +6,5 @@ pub struct PathStep {
     pub segment: Arc<Token>,
     pub idx: usize,
     pub len: usize,
-    pub code_idxs: Vec<usize>,
+    pub code_idxs: Arc<Vec<usize>>,
 }

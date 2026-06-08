@@ -51,6 +51,7 @@ pub struct Token {
     is_comment: bool,
     _default_raw: String,
     pub indent_value: i32,
+    pub is_implicit: bool,
     pub is_templated: bool,
     pub block_uuid: Option<Uuid>,
     pub source_str: Option<String>,
@@ -126,6 +127,14 @@ impl Token {
 
     pub fn raw(&self) -> String {
         self.raw.clone()
+    }
+
+    pub fn shallow_clone(&self) -> Self {
+        let mut token = self.clone();
+        token.segments = Vec::new();
+        token.parent = None;
+        token.parent_idx = None;
+        token
     }
 
     pub fn raw_upper(&self) -> String {
@@ -339,6 +348,19 @@ impl Token {
         }
     }
 
+    pub fn edit_with_source_str(
+        &self,
+        raw: Option<String>,
+        source_fixes: Option<Vec<SourceFix>>,
+        source_str: Option<String>,
+    ) -> Self {
+        let mut token = self.edit(raw, source_fixes);
+        if let Some(source_str) = source_str {
+            token.source_str = Some(source_str);
+        }
+        token
+    }
+
     // pub fn _get_raw_segment_kwargs(&self) -> HashMap<String, _> {
     //     let kwargs = HashMap::new();
     //     kwargs.insert("quoted_value", self.quoted_value);
@@ -455,7 +477,7 @@ impl Token {
                     segment: Arc::clone(&parent),
                     idx: parent_idx,
                     len: parent.segments.len(),
-                    code_idxs: parent.code_indices().clone(),
+                    code_idxs: Arc::new(parent.code_indices()),
                 });
 
                 midpoint = Arc::unwrap_or_clone(parent);
@@ -495,7 +517,7 @@ impl Token {
                 segment: Arc::new(self.clone()),
                 idx,
                 len: self.segments.clone().len(),
-                code_idxs: self.code_indices().clone(),
+                code_idxs: Arc::new(self.code_indices()),
             };
 
             // If we found the target
@@ -623,6 +645,13 @@ impl Token {
                 .map(|(idx, seg)| seg.copy(None, Some(Arc::new(new_segment.clone())), Some(idx)))
                 .collect();
         }
+        if !new_segment.segments.is_empty() || segments.is_some() {
+            new_segment.raw = new_segment
+                .segments
+                .iter()
+                .map(|segment| segment.raw.as_str())
+                .collect();
+        }
 
         new_segment
     }
@@ -657,7 +686,26 @@ impl Token {
                 let mut end_point = None;
                 for fwd_seg in &segments[idx + 1..] {
                     if let Some(ref pos_marker) = fwd_seg.pos_marker {
-                        end_point = Some(pos_marker.start_point_marker());
+                        if fwd_seg.is_type(&["placeholder"])
+                            && fwd_seg.raw.is_empty()
+                            && fwd_seg
+                                .pos_marker
+                                .as_ref()
+                                .is_some_and(|marker| marker.templated_slice.is_empty())
+                            && fwd_seg
+                                .pos_marker
+                                .as_ref()
+                                .is_some_and(|marker| !marker.source_slice.is_empty())
+                            && fwd_seg.block_type.as_deref() == Some("templated")
+                        {
+                            continue;
+                        }
+                        end_point = fwd_seg
+                            .raw_segments()
+                            .first()
+                            .and_then(|raw_segment| raw_segment.pos_marker.as_ref())
+                            .map(PositionMarker::start_point_marker)
+                            .or_else(|| Some(pos_marker.start_point_marker()));
                         break;
                     }
                 }
@@ -679,15 +727,15 @@ impl Token {
             line_no = new_line_no;
             line_pos = new_line_pos;
 
-            // If position changed, recursively process child segments before copying
-            let new_segment =
+            let mut new_segment =
                 if !segment.segments.is_empty() && old_position != Some(new_position.clone()) {
                     let child_segments =
                         Token::position_segments(&segment.segments, new_position.clone());
                     segment.copy(Some(child_segments), None, None)
                 } else {
-                    segment.copy(None, None, None)
+                    segment.clone()
                 };
+            new_segment.pos_marker = Some(new_position);
 
             segment_buffer.push(new_segment);
         }

@@ -3,6 +3,7 @@
 use hashbrown::HashSet;
 use serde_yaml_ng::{Mapping, Value};
 use sqlfluffrs_types::{GrammarId, PositionMarker};
+use uuid::Uuid;
 
 /// Helper enum for tuple serialization, similar to Python's TupleSerialisedSegment.
 #[derive(Debug, Clone, PartialEq)]
@@ -16,16 +17,23 @@ pub enum NodeTupleValue {
 pub enum MetaType {
     Indent {
         is_implicit: bool,
+        block_uuid: Option<Uuid>,
     },
     Dedent {
         is_implicit: bool,
+        block_uuid: Option<Uuid>,
     },
     Template {
         source_str: String,
         block_type: String,
+        block_uuid: Option<Uuid>,
     },
-    TemplateLoop,
-    EndOfFile,
+    TemplateLoop {
+        block_uuid: Option<Uuid>,
+    },
+    EndOfFile {
+        block_uuid: Option<Uuid>,
+    },
 }
 
 /// Additional segment properties for Raw segments
@@ -221,8 +229,8 @@ impl Node {
                     MetaType::Indent { .. } => "indent",
                     MetaType::Dedent { .. } => "dedent",
                     MetaType::Template { .. } => "placeholder",
-                    MetaType::TemplateLoop => "template_loop",
-                    MetaType::EndOfFile => "end_of_file",
+                    MetaType::TemplateLoop { .. } => "template_loop",
+                    MetaType::EndOfFile { .. } => "end_of_file",
                 };
 
                 if include_meta {
@@ -440,8 +448,8 @@ impl Node {
                 MetaType::Indent { .. } => "indent".to_string(),
                 MetaType::Dedent { .. } => "dedent".to_string(),
                 MetaType::Template { .. } => "placeholder".to_string(),
-                MetaType::TemplateLoop => "template_loop".to_string(),
-                MetaType::EndOfFile => "end_of_file".to_string(),
+                MetaType::TemplateLoop { .. } => "template_loop".to_string(),
+                MetaType::EndOfFile { .. } => "end_of_file".to_string(),
             },
             Node::Unparsable { .. } => "unparsable".to_string(),
             Node::Empty => "empty".to_string(),
@@ -604,7 +612,10 @@ mod tests {
     #[test]
     fn test_meta_node_as_record() {
         let node = Node::Meta {
-            meta_type: MetaType::Indent { is_implicit: false },
+            meta_type: MetaType::Indent {
+                is_implicit: false,
+                block_uuid: None,
+            },
             pos_marker: None,
         };
         let record = node.as_record(false, true, false).unwrap();
@@ -733,7 +744,10 @@ mod tests {
     #[test]
     fn test_meta_node_to_tuple_include_meta() {
         let node = Node::Meta {
-            meta_type: MetaType::Indent { is_implicit: false },
+            meta_type: MetaType::Indent {
+                is_implicit: false,
+                block_uuid: None,
+            },
             pos_marker: None,
         };
         let val = node.to_tuple(false, false, true);
@@ -746,7 +760,10 @@ mod tests {
     #[test]
     fn test_meta_node_to_tuple_exclude_meta() {
         let node = Node::Meta {
-            meta_type: MetaType::Indent { is_implicit: false },
+            meta_type: MetaType::Indent {
+                is_implicit: false,
+                block_uuid: None,
+            },
             pos_marker: None,
         };
         let val = node.to_tuple(false, false, false);

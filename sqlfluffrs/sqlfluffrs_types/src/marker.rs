@@ -18,15 +18,39 @@ pub struct PositionMarker {
 impl PositionMarker {
     #[must_use]
     pub fn new(
-        source_slice: Slice,
-        templated_slice: Slice,
+        mut source_slice: Slice,
+        mut templated_slice: Slice,
         templated_file: &Arc<TemplatedFile>,
         working_line_no: Option<usize>,
         working_line_pos: Option<usize>,
     ) -> Self {
+        let source_position = source_slice
+            .start_position()
+            .unwrap_or_else(|| templated_file.get_line_pos_of_char_pos(source_slice.start, true));
+        let source_byte_slice = source_slice
+            .byte_slice()
+            .unwrap_or_else(|| templated_file.byte_slice_of_char_slice(&source_slice, true));
+        source_slice = source_slice.with_start_position(source_position.0, source_position.1);
+        source_slice = source_slice.with_byte_slice(source_byte_slice.0, source_byte_slice.1);
+
+        let templated_position = templated_slice.start_position().unwrap_or_else(|| {
+            templated_file.get_line_pos_of_char_pos(templated_slice.start, false)
+        });
+        let templated_byte_slice = templated_slice
+            .byte_slice()
+            .unwrap_or_else(|| templated_file.byte_slice_of_char_slice(&templated_slice, false));
+        templated_slice =
+            templated_slice.with_start_position(templated_position.0, templated_position.1);
+        templated_slice =
+            templated_slice.with_byte_slice(templated_byte_slice.0, templated_byte_slice.1);
+
         let (working_line_no, working_line_pos) = match (working_line_no, working_line_pos) {
             (Some(working_line_no), Some(working_line_pos)) => (working_line_no, working_line_pos),
-            _ => templated_file.get_line_pos_of_char_pos(source_slice.start, false),
+            // Match SQLFluff Python PositionMarker.__post_init__(): working
+            // positions are inferred from the templated file, not the source
+            // file. This matters for zero-width Jinja placeholders where the
+            // source slice can be far ahead of the templated slice.
+            _ => templated_position,
         };
 
         Self {
@@ -71,14 +95,18 @@ impl PositionMarker {
 
     #[must_use]
     pub fn source_position(&self) -> (usize, usize) {
-        self.templated_file
-            .get_line_pos_of_char_pos(self.source_slice.start, true)
+        self.source_slice.start_position().unwrap_or_else(|| {
+            self.templated_file
+                .get_line_pos_of_char_pos(self.source_slice.start, true)
+        })
     }
 
     #[must_use]
     pub fn templated_position(&self) -> (usize, usize) {
-        self.templated_file
-            .get_line_pos_of_char_pos(self.source_slice.start, false)
+        self.templated_slice.start_position().unwrap_or_else(|| {
+            self.templated_file
+                .get_line_pos_of_char_pos(self.templated_slice.start, false)
+        })
     }
 
     #[must_use]
@@ -150,6 +178,32 @@ impl PositionMarker {
     }
 
     #[must_use]
+    pub fn source_str_slice(&self) -> &str {
+        let (start, stop) = self
+            .source_slice
+            .byte_slice()
+            .expect("source slice byte offsets are set during marker construction");
+        Self::source_get_python_slice(&self.templated_file.source_str, start, stop).unwrap_or_else(
+            || {
+                let (start, stop) = self
+                    .templated_file
+                    .byte_slice_of_char_slice(&self.source_slice, true);
+                Self::source_get_python_slice(&self.templated_file.source_str, start, stop)
+                    .expect("source slice byte offsets should be valid UTF-8 boundaries")
+            },
+        )
+    }
+
+    fn source_get_python_slice(source_str: &str, start: usize, stop: usize) -> Option<&str> {
+        let start = start.min(source_str.len());
+        let stop = stop.min(source_str.len());
+        if start > stop {
+            return source_str.get(start..start);
+        }
+        source_str.get(start..stop)
+    }
+
+    #[must_use]
     pub fn to_source_dict(&self) -> HashMap<String, usize> {
         self.templated_file
             .source_position_dict_from_slice(&self.source_slice)
@@ -181,9 +235,14 @@ impl PositionMarker {
             panic!("Markers must refer to the same templated file.");
         }
 
+        let source_slice =
+            Slice::from(start_marker.source_slice.start..end_marker.source_slice.stop);
+        let templated_slice =
+            Slice::from(start_marker.templated_slice.start..end_marker.templated_slice.stop);
+
         PositionMarker::new(
-            start_marker.source_slice,
-            start_marker.templated_slice,
+            source_slice,
+            templated_slice,
             &start_marker.templated_file,
             Some(start_marker.working_line_no),
             Some(start_marker.working_line_pos),

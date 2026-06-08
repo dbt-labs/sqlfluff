@@ -40,6 +40,7 @@ impl Token {
             is_comment: false,
             _default_raw: "".to_string(),
             indent_value: 0,
+            is_implicit: false,
             is_templated: false,
             block_uuid: None,
             source_str: None,
@@ -300,11 +301,22 @@ impl Token {
         block_uuid: Option<Uuid>,
         class_types: HashSet<String>,
     ) -> Self {
+        Self::indent_token_with_implicit(pos_marker, is_templated, block_uuid, false, class_types)
+    }
+
+    pub fn indent_token_with_implicit(
+        pos_marker: PositionMarker,
+        is_templated: bool,
+        block_uuid: Option<Uuid>,
+        is_implicit: bool,
+        class_types: HashSet<String>,
+    ) -> Self {
         let (token_type, class_types) = iter_base_types("indent", class_types);
         let mut token = Self::meta_token(pos_marker, is_templated, block_uuid, class_types);
         token.token_type = token_type;
         token.class_name = "Indent".to_string();
         token.indent_value = 1;
+        token.is_implicit = is_implicit;
         token.suffix = block_uuid
             .map(|u| u.as_hyphenated().to_string())
             .unwrap_or_default();
@@ -376,6 +388,87 @@ impl Token {
                 block_uuid,
                 class_types,
             )
+        }
+    }
+
+    pub fn generated_whitespace(raw: Option<String>) -> Self {
+        let raw = raw.unwrap_or_else(|| " ".to_string());
+        let (token_type, class_types) = iter_base_types("whitespace", HashSet::new());
+        let suffix = format!("'{}'", raw.escape_debug().to_string().trim_matches('"'));
+        Self {
+            token_type,
+            class_name: "WhitespaceSegment".to_string(),
+            instance_types: Vec::new(),
+            class_types,
+            comment_separate: false,
+            is_meta: false,
+            allow_empty: false,
+            pos_marker: None,
+            raw: raw.clone(),
+            is_whitespace: true,
+            is_code: false,
+            is_comment: false,
+            _default_raw: " ".to_string(),
+            indent_value: 0,
+            is_implicit: false,
+            is_templated: false,
+            block_uuid: None,
+            source_str: None,
+            block_type: None,
+            parent: None,
+            parent_idx: None,
+            segments: Vec::new(),
+            preface_modifier: String::new(),
+            suffix,
+            uuid: Uuid::new_v4().as_u128(),
+            source_fixes: None,
+            trim_start: None,
+            trim_chars: None,
+            quoted_value: None,
+            escape_replacement: None,
+            casefold: super::CaseFold::None,
+            raw_value: raw,
+            matching_bracket_idx: None,
+        }
+    }
+
+    pub fn generated_newline() -> Self {
+        let raw = "\n".to_string();
+        let (token_type, class_types) = iter_base_types("newline", HashSet::new());
+        Self {
+            token_type,
+            class_name: "NewlineSegment".to_string(),
+            instance_types: Vec::new(),
+            class_types,
+            comment_separate: false,
+            is_meta: false,
+            allow_empty: false,
+            pos_marker: None,
+            raw: raw.clone(),
+            is_whitespace: true,
+            is_code: false,
+            is_comment: false,
+            _default_raw: raw.clone(),
+            indent_value: 0,
+            is_implicit: false,
+            is_templated: false,
+            block_uuid: None,
+            source_str: None,
+            block_type: None,
+            parent: None,
+            parent_idx: None,
+            segments: Vec::new(),
+            preface_modifier: String::new(),
+            suffix: "'\\n'".to_string(),
+            uuid: Uuid::new_v4().as_u128(),
+            source_fixes: None,
+            trim_start: None,
+            trim_chars: None,
+            quoted_value: None,
+            escape_replacement: None,
+            casefold: super::CaseFold::None,
+            raw_value: raw,
+            matching_bracket_idx: None,
         }
     }
 }

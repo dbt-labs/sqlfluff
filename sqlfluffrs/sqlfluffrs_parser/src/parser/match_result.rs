@@ -763,13 +763,24 @@ fn get_point_pos_at_token_idx(tokens: &[Token], idx: usize) -> Option<PositionMa
 fn token_to_node(tok: &Token) -> Node {
     if tok.is_meta {
         let meta_type = match tok.token_type.as_str() {
-            "end_of_file" => MetaType::EndOfFile,
-            "indent" => MetaType::Indent { is_implicit: false },
-            "dedent" => MetaType::Dedent { is_implicit: false },
-            "template_loop" => MetaType::TemplateLoop,
+            "end_of_file" => MetaType::EndOfFile {
+                block_uuid: tok.block_uuid,
+            },
+            "indent" => MetaType::Indent {
+                is_implicit: false,
+                block_uuid: tok.block_uuid,
+            },
+            "dedent" => MetaType::Dedent {
+                is_implicit: false,
+                block_uuid: tok.block_uuid,
+            },
+            "template_loop" => MetaType::TemplateLoop {
+                block_uuid: tok.block_uuid,
+            },
             _ => MetaType::Template {
-                source_str: tok.raw(),
+                source_str: tok.source_str.clone().unwrap_or_else(|| tok.raw()),
                 block_type: tok.block_type().expect("block_type for template"),
+                block_uuid: tok.block_uuid,
             },
         };
         Node::Meta {
@@ -809,12 +820,14 @@ fn meta_to_node(meta_type: &MetaSegment, pos_marker: Option<PositionMarker>) -> 
         MetaSegment::Indent { is_implicit } => Node::Meta {
             meta_type: MetaType::Indent {
                 is_implicit: *is_implicit,
+                block_uuid: None,
             },
             pos_marker,
         },
         MetaSegment::Dedent { is_implicit } => Node::Meta {
             meta_type: MetaType::Dedent {
                 is_implicit: *is_implicit,
+                block_uuid: None,
             },
             pos_marker,
         },

@@ -14,6 +14,8 @@ pub struct TemplatedFile {
     pub raw_sliced: Vec<RawFileSlice>,
     source_newlines: Vec<usize>,
     templated_newlines: Vec<usize>,
+    source_byte_offsets: Vec<usize>,
+    templated_byte_offsets: Vec<usize>,
 }
 
 impl TemplatedFile {
@@ -57,6 +59,8 @@ impl TemplatedFile {
 
         let source_newlines = iter_codepoint_indices_of_newlines(&source_str).collect();
         let templated_newlines = iter_codepoint_indices_of_newlines(&templated_str_in).collect();
+        let source_byte_offsets = iter_codepoint_byte_offsets(&source_str);
+        let templated_byte_offsets = iter_codepoint_byte_offsets(&templated_str_in);
 
         // Consistency check raw string and slices (codepoints, not bytes).
         let mut codepoint_pos = 0;
@@ -130,6 +134,8 @@ impl TemplatedFile {
             raw_sliced,
             source_newlines,
             templated_newlines,
+            source_byte_offsets,
+            templated_byte_offsets,
         }
     }
 
@@ -142,6 +148,8 @@ impl TemplatedFile {
         source_newlines: Vec<usize>,
         templated_newlines: Vec<usize>,
     ) -> Self {
+        let source_byte_offsets = iter_codepoint_byte_offsets(&source_str);
+        let templated_byte_offsets = iter_codepoint_byte_offsets(&templated_str);
         TemplatedFile {
             source_str,
             fname,
@@ -150,6 +158,8 @@ impl TemplatedFile {
             raw_sliced,
             source_newlines,
             templated_newlines,
+            source_byte_offsets,
+            templated_byte_offsets,
         }
     }
 
@@ -327,6 +337,27 @@ impl TemplatedFile {
         }
     }
 
+    pub fn get_byte_pos_of_char_pos(&self, char_pos: usize, source: bool) -> usize {
+        let offsets = if source {
+            &self.source_byte_offsets
+        } else {
+            &self.templated_byte_offsets
+        };
+        let default = if source {
+            self.source_str.len()
+        } else {
+            self.templated_str.len()
+        };
+        offsets.get(char_pos).copied().unwrap_or(default)
+    }
+
+    pub fn byte_slice_of_char_slice(&self, slice: &Slice, source: bool) -> (usize, usize) {
+        (
+            self.get_byte_pos_of_char_pos(slice.start, source),
+            self.get_byte_pos_of_char_pos(slice.stop, source),
+        )
+    }
+
     /// Find a subset of the sliced file which touch this point.
     ///
     /// NB: the `last_idx` is exclusive, as the intent is to use this as a slice.
@@ -456,9 +487,19 @@ impl std::fmt::Display for TemplatedFile {
 
 fn iter_codepoint_indices_of_newlines(raw_str: &str) -> impl Iterator<Item = usize> + '_ {
     raw_str
-        .char_indices()
+        .chars()
+        .enumerate()
         .filter(|(_i, c)| *c == '\n')
         .map(|(idx, _)| idx)
+}
+
+fn iter_codepoint_byte_offsets(raw_str: &str) -> Vec<usize> {
+    let mut offsets = raw_str
+        .char_indices()
+        .map(|(idx, _)| idx)
+        .collect::<Vec<_>>();
+    offsets.push(raw_str.len());
+    offsets
 }
 
 #[cfg(test)]
