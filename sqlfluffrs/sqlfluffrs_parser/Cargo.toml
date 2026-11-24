@@ -9,7 +9,8 @@ log = "0.4.29"
 hashbrown = "0.16.1"
 smallvec = "1.15.1"
 sqlfluffrs_types = { path = "../sqlfluffrs_types" }
-sqlfluffrs_dialects = { path = "../sqlfluffrs_dialects" }
+# No default features: the crate at the top of the build chooses the dialects.
+sqlfluffrs_dialects = { path = "../sqlfluffrs_dialects", default-features = false }
 sqlfluffrs_lexer = { path = "../sqlfluffrs_lexer" }
 sqlfluffrs_python = { path = "../sqlfluffrs_python", optional = true }
 uuid = { version = "1.22.0", features = ["v4"] }
@@ -18,6 +19,10 @@ regex = { version = "1.12.3", features = ["perf"] }
 # NOTE: Update the abi3 version as we deprecate old python versions.
 # It should match the oldest currently supported python version.
 pyo3 = { version = "0.28.2", optional = true, features = ["abi3-py310", "hashbrown", "extension-module", "uuid"] }
+
+[dev-dependencies]
+# This crate's own tests parse every dialect.
+sqlfluffrs_dialects = { path = "../sqlfluffrs_dialects", features = ["all-dialects"] }
 
 [features]
 python = ["pyo3", "sqlfluffrs_python", "sqlfluffrs_lexer/python"]

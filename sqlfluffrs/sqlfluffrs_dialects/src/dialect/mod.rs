@@ -6,59 +6,113 @@
 /* dialect mods */
 pub mod ansi;
 use crate::dialect::ansi::matcher::{ANSI_KEYWORDS, ANSI_LEXERS};
+#[cfg(feature = "athena")]
 pub mod athena;
+#[cfg(feature = "athena")]
 use crate::dialect::athena::matcher::{ATHENA_KEYWORDS, ATHENA_LEXERS};
+#[cfg(feature = "bigquery")]
 pub mod bigquery;
+#[cfg(feature = "bigquery")]
 use crate::dialect::bigquery::matcher::{BIGQUERY_KEYWORDS, BIGQUERY_LEXERS};
+#[cfg(feature = "clickhouse")]
 pub mod clickhouse;
+#[cfg(feature = "clickhouse")]
 use crate::dialect::clickhouse::matcher::{CLICKHOUSE_KEYWORDS, CLICKHOUSE_LEXERS};
+#[cfg(feature = "databricks")]
 pub mod databricks;
+#[cfg(feature = "databricks")]
 use crate::dialect::databricks::matcher::{DATABRICKS_KEYWORDS, DATABRICKS_LEXERS};
+#[cfg(feature = "db2")]
 pub mod db2;
+#[cfg(feature = "db2")]
 use crate::dialect::db2::matcher::{DB2_KEYWORDS, DB2_LEXERS};
+#[cfg(feature = "doris")]
 pub mod doris;
+#[cfg(feature = "doris")]
 use crate::dialect::doris::matcher::{DORIS_KEYWORDS, DORIS_LEXERS};
+#[cfg(feature = "duckdb")]
 pub mod duckdb;
+#[cfg(feature = "duckdb")]
 use crate::dialect::duckdb::matcher::{DUCKDB_KEYWORDS, DUCKDB_LEXERS};
+#[cfg(feature = "exasol")]
 pub mod exasol;
+#[cfg(feature = "exasol")]
 use crate::dialect::exasol::matcher::{EXASOL_KEYWORDS, EXASOL_LEXERS};
+#[cfg(feature = "flink")]
 pub mod flink;
+#[cfg(feature = "flink")]
 use crate::dialect::flink::matcher::{FLINK_KEYWORDS, FLINK_LEXERS};
+#[cfg(feature = "greenplum")]
 pub mod greenplum;
+#[cfg(feature = "greenplum")]
 use crate::dialect::greenplum::matcher::{GREENPLUM_KEYWORDS, GREENPLUM_LEXERS};
+#[cfg(feature = "hive")]
 pub mod hive;
+#[cfg(feature = "hive")]
 use crate::dialect::hive::matcher::{HIVE_KEYWORDS, HIVE_LEXERS};
+#[cfg(feature = "impala")]
 pub mod impala;
+#[cfg(feature = "impala")]
 use crate::dialect::impala::matcher::{IMPALA_KEYWORDS, IMPALA_LEXERS};
+#[cfg(feature = "mariadb")]
 pub mod mariadb;
+#[cfg(feature = "mariadb")]
 use crate::dialect::mariadb::matcher::{MARIADB_KEYWORDS, MARIADB_LEXERS};
+#[cfg(feature = "materialize")]
 pub mod materialize;
+#[cfg(feature = "materialize")]
 use crate::dialect::materialize::matcher::{MATERIALIZE_KEYWORDS, MATERIALIZE_LEXERS};
+#[cfg(feature = "mysql")]
 pub mod mysql;
+#[cfg(feature = "mysql")]
 use crate::dialect::mysql::matcher::{MYSQL_KEYWORDS, MYSQL_LEXERS};
+#[cfg(feature = "oracle")]
 pub mod oracle;
+#[cfg(feature = "oracle")]
 use crate::dialect::oracle::matcher::{ORACLE_KEYWORDS, ORACLE_LEXERS};
+#[cfg(feature = "postgres")]
 pub mod postgres;
+#[cfg(feature = "postgres")]
 use crate::dialect::postgres::matcher::{POSTGRES_KEYWORDS, POSTGRES_LEXERS};
+#[cfg(feature = "redshift")]
 pub mod redshift;
+#[cfg(feature = "redshift")]
 use crate::dialect::redshift::matcher::{REDSHIFT_KEYWORDS, REDSHIFT_LEXERS};
+#[cfg(feature = "snowflake")]
 pub mod snowflake;
+#[cfg(feature = "snowflake")]
 use crate::dialect::snowflake::matcher::{SNOWFLAKE_KEYWORDS, SNOWFLAKE_LEXERS};
+#[cfg(feature = "soql")]
 pub mod soql;
+#[cfg(feature = "soql")]
 use crate::dialect::soql::matcher::{SOQL_KEYWORDS, SOQL_LEXERS};
+#[cfg(feature = "sparksql")]
 pub mod sparksql;
+#[cfg(feature = "sparksql")]
 use crate::dialect::sparksql::matcher::{SPARKSQL_KEYWORDS, SPARKSQL_LEXERS};
+#[cfg(feature = "sqlite")]
 pub mod sqlite;
+#[cfg(feature = "sqlite")]
 use crate::dialect::sqlite::matcher::{SQLITE_KEYWORDS, SQLITE_LEXERS};
+#[cfg(feature = "starrocks")]
 pub mod starrocks;
+#[cfg(feature = "starrocks")]
 use crate::dialect::starrocks::matcher::{STARROCKS_KEYWORDS, STARROCKS_LEXERS};
+#[cfg(feature = "teradata")]
 pub mod teradata;
+#[cfg(feature = "teradata")]
 use crate::dialect::teradata::matcher::{TERADATA_KEYWORDS, TERADATA_LEXERS};
+#[cfg(feature = "trino")]
 pub mod trino;
+#[cfg(feature = "trino")]
 use crate::dialect::trino::matcher::{TRINO_KEYWORDS, TRINO_LEXERS};
+#[cfg(feature = "tsql")]
 pub mod tsql;
+#[cfg(feature = "tsql")]
 use crate::dialect::tsql::matcher::{TSQL_KEYWORDS, TSQL_LEXERS};
+#[cfg(feature = "vertica")]
 pub mod vertica;
+#[cfg(feature = "vertica")]
 use crate::dialect::vertica::matcher::{VERTICA_KEYWORDS, VERTICA_LEXERS};
 
 use sqlfluffrs_types::RootGrammar;
@@ -68,32 +122,59 @@ use std::str::FromStr;
 #[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
 pub enum Dialect {
     Ansi,
+    #[cfg(feature = "athena")]
     Athena,
+    #[cfg(feature = "bigquery")]
     Bigquery,
+    #[cfg(feature = "clickhouse")]
     Clickhouse,
+    #[cfg(feature = "databricks")]
     Databricks,
+    #[cfg(feature = "db2")]
     Db2,
+    #[cfg(feature = "doris")]
     Doris,
+    #[cfg(feature = "duckdb")]
     Duckdb,
+    #[cfg(feature = "exasol")]
     Exasol,
+    #[cfg(feature = "flink")]
     Flink,
+    #[cfg(feature = "greenplum")]
     Greenplum,
+    #[cfg(feature = "hive")]
     Hive,
+    #[cfg(feature = "impala")]
     Impala,
+    #[cfg(feature = "mariadb")]
     Mariadb,
+    #[cfg(feature = "materialize")]
     Materialize,
+    #[cfg(feature = "mysql")]
     Mysql,
+    #[cfg(feature = "oracle")]
     Oracle,
+    #[cfg(feature = "postgres")]
     Postgres,
+    #[cfg(feature = "redshift")]
     Redshift,
+    #[cfg(feature = "snowflake")]
     Snowflake,
+    #[cfg(feature = "soql")]
     Soql,
+    #[cfg(feature = "sparksql")]
     Sparksql,
+    #[cfg(feature = "sqlite")]
     Sqlite,
+    #[cfg(feature = "starrocks")]
     Starrocks,
+    #[cfg(feature = "teradata")]
     Teradata,
+    #[cfg(feature = "trino")]
     Trino,
+    #[cfg(feature = "tsql")]
     Tsql,
+    #[cfg(feature = "vertica")]
     Vertica,
 }
 
@@ -102,32 +183,59 @@ impl Dialect {
     pub(crate) fn get_reserved_keywords(&self) -> &'static Vec<String> {
         match self {
             Dialect::Ansi => &ANSI_KEYWORDS,
+            #[cfg(feature = "athena")]
             Dialect::Athena => &ATHENA_KEYWORDS,
+            #[cfg(feature = "bigquery")]
             Dialect::Bigquery => &BIGQUERY_KEYWORDS,
+            #[cfg(feature = "clickhouse")]
             Dialect::Clickhouse => &CLICKHOUSE_KEYWORDS,
+            #[cfg(feature = "databricks")]
             Dialect::Databricks => &DATABRICKS_KEYWORDS,
+            #[cfg(feature = "db2")]
             Dialect::Db2 => &DB2_KEYWORDS,
+            #[cfg(feature = "doris")]
             Dialect::Doris => &DORIS_KEYWORDS,
+            #[cfg(feature = "duckdb")]
             Dialect::Duckdb => &DUCKDB_KEYWORDS,
+            #[cfg(feature = "exasol")]
             Dialect::Exasol => &EXASOL_KEYWORDS,
+            #[cfg(feature = "flink")]
             Dialect::Flink => &FLINK_KEYWORDS,
+            #[cfg(feature = "greenplum")]
             Dialect::Greenplum => &GREENPLUM_KEYWORDS,
+            #[cfg(feature = "hive")]
             Dialect::Hive => &HIVE_KEYWORDS,
+            #[cfg(feature = "impala")]
             Dialect::Impala => &IMPALA_KEYWORDS,
+            #[cfg(feature = "mariadb")]
             Dialect::Mariadb => &MARIADB_KEYWORDS,
+            #[cfg(feature = "materialize")]
             Dialect::Materialize => &MATERIALIZE_KEYWORDS,
+            #[cfg(feature = "mysql")]
             Dialect::Mysql => &MYSQL_KEYWORDS,
+            #[cfg(feature = "oracle")]
             Dialect::Oracle => &ORACLE_KEYWORDS,
+            #[cfg(feature = "postgres")]
             Dialect::Postgres => &POSTGRES_KEYWORDS,
+            #[cfg(feature = "redshift")]
             Dialect::Redshift => &REDSHIFT_KEYWORDS,
+            #[cfg(feature = "snowflake")]
             Dialect::Snowflake => &SNOWFLAKE_KEYWORDS,
+            #[cfg(feature = "soql")]
             Dialect::Soql => &SOQL_KEYWORDS,
+            #[cfg(feature = "sparksql")]
             Dialect::Sparksql => &SPARKSQL_KEYWORDS,
+            #[cfg(feature = "sqlite")]
             Dialect::Sqlite => &SQLITE_KEYWORDS,
+            #[cfg(feature = "starrocks")]
             Dialect::Starrocks => &STARROCKS_KEYWORDS,
+            #[cfg(feature = "teradata")]
             Dialect::Teradata => &TERADATA_KEYWORDS,
+            #[cfg(feature = "trino")]
             Dialect::Trino => &TRINO_KEYWORDS,
+            #[cfg(feature = "tsql")]
             Dialect::Tsql => &TSQL_KEYWORDS,
+            #[cfg(feature = "vertica")]
             Dialect::Vertica => &VERTICA_KEYWORDS,
         }
     }
@@ -135,32 +243,59 @@ impl Dialect {
     pub fn get_lexers(&self) -> &'static Vec<LexMatcher> {
         match self {
             Dialect::Ansi => &ANSI_LEXERS,
+            #[cfg(feature = "athena")]
             Dialect::Athena => &ATHENA_LEXERS,
+            #[cfg(feature = "bigquery")]
             Dialect::Bigquery => &BIGQUERY_LEXERS,
+            #[cfg(feature = "clickhouse")]
             Dialect::Clickhouse => &CLICKHOUSE_LEXERS,
+            #[cfg(feature = "databricks")]
             Dialect::Databricks => &DATABRICKS_LEXERS,
+            #[cfg(feature = "db2")]
             Dialect::Db2 => &DB2_LEXERS,
+            #[cfg(feature = "doris")]
             Dialect::Doris => &DORIS_LEXERS,
+            #[cfg(feature = "duckdb")]
             Dialect::Duckdb => &DUCKDB_LEXERS,
+            #[cfg(feature = "exasol")]
             Dialect::Exasol => &EXASOL_LEXERS,
+            #[cfg(feature = "flink")]
             Dialect::Flink => &FLINK_LEXERS,
+            #[cfg(feature = "greenplum")]
             Dialect::Greenplum => &GREENPLUM_LEXERS,
+            #[cfg(feature = "hive")]
             Dialect::Hive => &HIVE_LEXERS,
+            #[cfg(feature = "impala")]
             Dialect::Impala => &IMPALA_LEXERS,
+            #[cfg(feature = "mariadb")]
             Dialect::Mariadb => &MARIADB_LEXERS,
+            #[cfg(feature = "materialize")]
             Dialect::Materialize => &MATERIALIZE_LEXERS,
+            #[cfg(feature = "mysql")]
             Dialect::Mysql => &MYSQL_LEXERS,
+            #[cfg(feature = "oracle")]
             Dialect::Oracle => &ORACLE_LEXERS,
+            #[cfg(feature = "postgres")]
             Dialect::Postgres => &POSTGRES_LEXERS,
+            #[cfg(feature = "redshift")]
             Dialect::Redshift => &REDSHIFT_LEXERS,
+            #[cfg(feature = "snowflake")]
             Dialect::Snowflake => &SNOWFLAKE_LEXERS,
+            #[cfg(feature = "soql")]
             Dialect::Soql => &SOQL_LEXERS,
+            #[cfg(feature = "sparksql")]
             Dialect::Sparksql => &SPARKSQL_LEXERS,
+            #[cfg(feature = "sqlite")]
             Dialect::Sqlite => &SQLITE_LEXERS,
+            #[cfg(feature = "starrocks")]
             Dialect::Starrocks => &STARROCKS_LEXERS,
+            #[cfg(feature = "teradata")]
             Dialect::Teradata => &TERADATA_LEXERS,
+            #[cfg(feature = "trino")]
             Dialect::Trino => &TRINO_LEXERS,
+            #[cfg(feature = "tsql")]
             Dialect::Tsql => &TSQL_LEXERS,
+            #[cfg(feature = "vertica")]
             Dialect::Vertica => &VERTICA_LEXERS,
         }
     }
@@ -168,32 +303,59 @@ impl Dialect {
     pub fn get_segment_grammar(&self, name: &str) -> Option<RootGrammar> {
         match self {
             Dialect::Ansi => crate::dialect::ansi::parser::get_ansi_segment_grammar(name),
+            #[cfg(feature = "athena")]
             Dialect::Athena => crate::dialect::athena::parser::get_athena_segment_grammar(name),
+            #[cfg(feature = "bigquery")]
             Dialect::Bigquery => crate::dialect::bigquery::parser::get_bigquery_segment_grammar(name),
+            #[cfg(feature = "clickhouse")]
             Dialect::Clickhouse => crate::dialect::clickhouse::parser::get_clickhouse_segment_grammar(name),
+            #[cfg(feature = "databricks")]
             Dialect::Databricks => crate::dialect::databricks::parser::get_databricks_segment_grammar(name),
+            #[cfg(feature = "db2")]
             Dialect::Db2 => crate::dialect::db2::parser::get_db2_segment_grammar(name),
+            #[cfg(feature = "doris")]
             Dialect::Doris => crate::dialect::doris::parser::get_doris_segment_grammar(name),
+            #[cfg(feature = "duckdb")]
             Dialect::Duckdb => crate::dialect::duckdb::parser::get_duckdb_segment_grammar(name),
+            #[cfg(feature = "exasol")]
             Dialect::Exasol => crate::dialect::exasol::parser::get_exasol_segment_grammar(name),
+            #[cfg(feature = "flink")]
             Dialect::Flink => crate::dialect::flink::parser::get_flink_segment_grammar(name),
+            #[cfg(feature = "greenplum")]
             Dialect::Greenplum => crate::dialect::greenplum::parser::get_greenplum_segment_grammar(name),
+            #[cfg(feature = "hive")]
             Dialect::Hive => crate::dialect::hive::parser::get_hive_segment_grammar(name),
+            #[cfg(feature = "impala")]
             Dialect::Impala => crate::dialect::impala::parser::get_impala_segment_grammar(name),
+            #[cfg(feature = "mariadb")]
             Dialect::Mariadb => crate::dialect::mariadb::parser::get_mariadb_segment_grammar(name),
+            #[cfg(feature = "materialize")]
             Dialect::Materialize => crate::dialect::materialize::parser::get_materialize_segment_grammar(name),
+            #[cfg(feature = "mysql")]
             Dialect::Mysql => crate::dialect::mysql::parser::get_mysql_segment_grammar(name),
+            #[cfg(feature = "oracle")]
             Dialect::Oracle => crate::dialect::oracle::parser::get_oracle_segment_grammar(name),
+            #[cfg(feature = "postgres")]
             Dialect::Postgres => crate::dialect::postgres::parser::get_postgres_segment_grammar(name),
+            #[cfg(feature = "redshift")]
             Dialect::Redshift => crate::dialect::redshift::parser::get_redshift_segment_grammar(name),
+            #[cfg(feature = "snowflake")]
             Dialect::Snowflake => crate::dialect::snowflake::parser::get_snowflake_segment_grammar(name),
+            #[cfg(feature = "soql")]
             Dialect::Soql => crate::dialect::soql::parser::get_soql_segment_grammar(name),
+            #[cfg(feature = "sparksql")]
             Dialect::Sparksql => crate::dialect::sparksql::parser::get_sparksql_segment_grammar(name),
+            #[cfg(feature = "sqlite")]
             Dialect::Sqlite => crate::dialect::sqlite::parser::get_sqlite_segment_grammar(name),
+            #[cfg(feature = "starrocks")]
             Dialect::Starrocks => crate::dialect::starrocks::parser::get_starrocks_segment_grammar(name),
+            #[cfg(feature = "teradata")]
             Dialect::Teradata => crate::dialect::teradata::parser::get_teradata_segment_grammar(name),
+            #[cfg(feature = "trino")]
             Dialect::Trino => crate::dialect::trino::parser::get_trino_segment_grammar(name),
+            #[cfg(feature = "tsql")]
             Dialect::Tsql => crate::dialect::tsql::parser::get_tsql_segment_grammar(name),
+            #[cfg(feature = "vertica")]
             Dialect::Vertica => crate::dialect::vertica::parser::get_vertica_segment_grammar(name),
         }
     }
@@ -201,32 +363,59 @@ impl Dialect {
     pub fn get_segment_type(&self, name: &str) -> Option<&'static str> {
         match self {
             Dialect::Ansi => crate::dialect::ansi::parser::get_ansi_segment_type(name),
+            #[cfg(feature = "athena")]
             Dialect::Athena => crate::dialect::athena::parser::get_athena_segment_type(name),
+            #[cfg(feature = "bigquery")]
             Dialect::Bigquery => crate::dialect::bigquery::parser::get_bigquery_segment_type(name),
+            #[cfg(feature = "clickhouse")]
             Dialect::Clickhouse => crate::dialect::clickhouse::parser::get_clickhouse_segment_type(name),
+            #[cfg(feature = "databricks")]
             Dialect::Databricks => crate::dialect::databricks::parser::get_databricks_segment_type(name),
+            #[cfg(feature = "db2")]
             Dialect::Db2 => crate::dialect::db2::parser::get_db2_segment_type(name),
+            #[cfg(feature = "doris")]
             Dialect::Doris => crate::dialect::doris::parser::get_doris_segment_type(name),
+            #[cfg(feature = "duckdb")]
             Dialect::Duckdb => crate::dialect::duckdb::parser::get_duckdb_segment_type(name),
+            #[cfg(feature = "exasol")]
             Dialect::Exasol => crate::dialect::exasol::parser::get_exasol_segment_type(name),
+            #[cfg(feature = "flink")]
             Dialect::Flink => crate::dialect::flink::parser::get_flink_segment_type(name),
+            #[cfg(feature = "greenplum")]
             Dialect::Greenplum => crate::dialect::greenplum::parser::get_greenplum_segment_type(name),
+            #[cfg(feature = "hive")]
             Dialect::Hive => crate::dialect::hive::parser::get_hive_segment_type(name),
+            #[cfg(feature = "impala")]
             Dialect::Impala => crate::dialect::impala::parser::get_impala_segment_type(name),
+            #[cfg(feature = "mariadb")]
             Dialect::Mariadb => crate::dialect::mariadb::parser::get_mariadb_segment_type(name),
+            #[cfg(feature = "materialize")]
             Dialect::Materialize => crate::dialect::materialize::parser::get_materialize_segment_type(name),
+            #[cfg(feature = "mysql")]
             Dialect::Mysql => crate::dialect::mysql::parser::get_mysql_segment_type(name),
+            #[cfg(feature = "oracle")]
             Dialect::Oracle => crate::dialect::oracle::parser::get_oracle_segment_type(name),
+            #[cfg(feature = "postgres")]
             Dialect::Postgres => crate::dialect::postgres::parser::get_postgres_segment_type(name),
+            #[cfg(feature = "redshift")]
             Dialect::Redshift => crate::dialect::redshift::parser::get_redshift_segment_type(name),
+            #[cfg(feature = "snowflake")]
             Dialect::Snowflake => crate::dialect::snowflake::parser::get_snowflake_segment_type(name),
+            #[cfg(feature = "soql")]
             Dialect::Soql => crate::dialect::soql::parser::get_soql_segment_type(name),
+            #[cfg(feature = "sparksql")]
             Dialect::Sparksql => crate::dialect::sparksql::parser::get_sparksql_segment_type(name),
+            #[cfg(feature = "sqlite")]
             Dialect::Sqlite => crate::dialect::sqlite::parser::get_sqlite_segment_type(name),
+            #[cfg(feature = "starrocks")]
             Dialect::Starrocks => crate::dialect::starrocks::parser::get_starrocks_segment_type(name),
+            #[cfg(feature = "teradata")]
             Dialect::Teradata => crate::dialect::teradata::parser::get_teradata_segment_type(name),
+            #[cfg(feature = "trino")]
             Dialect::Trino => crate::dialect::trino::parser::get_trino_segment_type(name),
+            #[cfg(feature = "tsql")]
             Dialect::Tsql => crate::dialect::tsql::parser::get_tsql_segment_type(name),
+            #[cfg(feature = "vertica")]
             Dialect::Vertica => crate::dialect::vertica::parser::get_vertica_segment_type(name),
         }
     }
@@ -234,32 +423,59 @@ impl Dialect {
     pub fn get_root_grammar(&self) -> RootGrammar {
         match self {
             Dialect::Ansi => crate::dialect::ansi::parser::get_ansi_root_grammar(),
+            #[cfg(feature = "athena")]
             Dialect::Athena => crate::dialect::athena::parser::get_athena_root_grammar(),
+            #[cfg(feature = "bigquery")]
             Dialect::Bigquery => crate::dialect::bigquery::parser::get_bigquery_root_grammar(),
+            #[cfg(feature = "clickhouse")]
             Dialect::Clickhouse => crate::dialect::clickhouse::parser::get_clickhouse_root_grammar(),
+            #[cfg(feature = "databricks")]
             Dialect::Databricks => crate::dialect::databricks::parser::get_databricks_root_grammar(),
+            #[cfg(feature = "db2")]
             Dialect::Db2 => crate::dialect::db2::parser::get_db2_root_grammar(),
+            #[cfg(feature = "doris")]
             Dialect::Doris => crate::dialect::doris::parser::get_doris_root_grammar(),
+            #[cfg(feature = "duckdb")]
             Dialect::Duckdb => crate::dialect::duckdb::parser::get_duckdb_root_grammar(),
+            #[cfg(feature = "exasol")]
             Dialect::Exasol => crate::dialect::exasol::parser::get_exasol_root_grammar(),
+            #[cfg(feature = "flink")]
             Dialect::Flink => crate::dialect::flink::parser::get_flink_root_grammar(),
+            #[cfg(feature = "greenplum")]
             Dialect::Greenplum => crate::dialect::greenplum::parser::get_greenplum_root_grammar(),
+            #[cfg(feature = "hive")]
             Dialect::Hive => crate::dialect::hive::parser::get_hive_root_grammar(),
+            #[cfg(feature = "impala")]
             Dialect::Impala => crate::dialect::impala::parser::get_impala_root_grammar(),
+            #[cfg(feature = "mariadb")]
             Dialect::Mariadb => crate::dialect::mariadb::parser::get_mariadb_root_grammar(),
+            #[cfg(feature = "materialize")]
             Dialect::Materialize => crate::dialect::materialize::parser::get_materialize_root_grammar(),
+            #[cfg(feature = "mysql")]
             Dialect::Mysql => crate::dialect::mysql::parser::get_mysql_root_grammar(),
+            #[cfg(feature = "oracle")]
             Dialect::Oracle => crate::dialect::oracle::parser::get_oracle_root_grammar(),
+            #[cfg(feature = "postgres")]
             Dialect::Postgres => crate::dialect::postgres::parser::get_postgres_root_grammar(),
+            #[cfg(feature = "redshift")]
             Dialect::Redshift => crate::dialect::redshift::parser::get_redshift_root_grammar(),
+            #[cfg(feature = "snowflake")]
             Dialect::Snowflake => crate::dialect::snowflake::parser::get_snowflake_root_grammar(),
+            #[cfg(feature = "soql")]
             Dialect::Soql => crate::dialect::soql::parser::get_soql_root_grammar(),
+            #[cfg(feature = "sparksql")]
             Dialect::Sparksql => crate::dialect::sparksql::parser::get_sparksql_root_grammar(),
+            #[cfg(feature = "sqlite")]
             Dialect::Sqlite => crate::dialect::sqlite::parser::get_sqlite_root_grammar(),
+            #[cfg(feature = "starrocks")]
             Dialect::Starrocks => crate::dialect::starrocks::parser::get_starrocks_root_grammar(),
+            #[cfg(feature = "teradata")]
             Dialect::Teradata => crate::dialect::teradata::parser::get_teradata_root_grammar(),
+            #[cfg(feature = "trino")]
             Dialect::Trino => crate::dialect::trino::parser::get_trino_root_grammar(),
+            #[cfg(feature = "tsql")]
             Dialect::Tsql => crate::dialect::tsql::parser::get_tsql_root_grammar(),
+            #[cfg(feature = "vertica")]
             Dialect::Vertica => crate::dialect::vertica::parser::get_vertica_root_grammar()
         }
     }
@@ -270,32 +486,59 @@ impl FromStr for Dialect {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "ansi" => Ok(Dialect::Ansi),
+            #[cfg(feature = "athena")]
             "athena" => Ok(Dialect::Athena),
+            #[cfg(feature = "bigquery")]
             "bigquery" => Ok(Dialect::Bigquery),
+            #[cfg(feature = "clickhouse")]
             "clickhouse" => Ok(Dialect::Clickhouse),
+            #[cfg(feature = "databricks")]
             "databricks" => Ok(Dialect::Databricks),
+            #[cfg(feature = "db2")]
             "db2" => Ok(Dialect::Db2),
+            #[cfg(feature = "doris")]
             "doris" => Ok(Dialect::Doris),
+            #[cfg(feature = "duckdb")]
             "duckdb" => Ok(Dialect::Duckdb),
+            #[cfg(feature = "exasol")]
             "exasol" => Ok(Dialect::Exasol),
+            #[cfg(feature = "flink")]
             "flink" => Ok(Dialect::Flink),
+            #[cfg(feature = "greenplum")]
             "greenplum" => Ok(Dialect::Greenplum),
+            #[cfg(feature = "hive")]
             "hive" => Ok(Dialect::Hive),
+            #[cfg(feature = "impala")]
             "impala" => Ok(Dialect::Impala),
+            #[cfg(feature = "mariadb")]
             "mariadb" => Ok(Dialect::Mariadb),
+            #[cfg(feature = "materialize")]
             "materialize" => Ok(Dialect::Materialize),
+            #[cfg(feature = "mysql")]
             "mysql" => Ok(Dialect::Mysql),
+            #[cfg(feature = "oracle")]
             "oracle" => Ok(Dialect::Oracle),
+            #[cfg(feature = "postgres")]
             "postgres" => Ok(Dialect::Postgres),
+            #[cfg(feature = "redshift")]
             "redshift" => Ok(Dialect::Redshift),
+            #[cfg(feature = "snowflake")]
             "snowflake" => Ok(Dialect::Snowflake),
+            #[cfg(feature = "soql")]
             "soql" => Ok(Dialect::Soql),
+            #[cfg(feature = "sparksql")]
             "sparksql" => Ok(Dialect::Sparksql),
+            #[cfg(feature = "sqlite")]
             "sqlite" => Ok(Dialect::Sqlite),
+            #[cfg(feature = "starrocks")]
             "starrocks" => Ok(Dialect::Starrocks),
+            #[cfg(feature = "teradata")]
             "teradata" => Ok(Dialect::Teradata),
+            #[cfg(feature = "trino")]
             "trino" => Ok(Dialect::Trino),
+            #[cfg(feature = "tsql")]
             "tsql" => Ok(Dialect::Tsql),
+            #[cfg(feature = "vertica")]
             "vertica" => Ok(Dialect::Vertica),
             _ => Err(()),
         }

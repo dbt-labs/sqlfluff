@@ -5,12 +5,30 @@ import sys
 from sqlfluff.core.dialects import dialect_readout
 
 
+# The indent of a `match` arm in the generated code.
+_ARM = " " * 12
+
+
+def _cfg(dialect, indent=""):
+    """The feature gate of a dialect, as a line prefix.
+
+    Each dialect but `ansi` sits behind a cargo feature of the same name, so a
+    dependent crate can compile only the dialects it uses. `ansi` is always
+    compiled: the parser crate refers to it by name.
+    """
+    label = dialect.label.lower()
+    if label == "ansi":
+        return ""
+    return f'#[cfg(feature = "{label}")]\n{indent}'
+
+
 def generate_use():
     """Generates the `use` statements."""
     print("/* dialect mods */")
     for dialect in dialect_readout():
-        print(f"pub mod {dialect.label.lower()};")
+        print(f"{_cfg(dialect)}pub mod {dialect.label.lower()};")
         print(
+            f"{_cfg(dialect)}"
             f"use crate::dialect::{dialect.label.lower()}::matcher::{{"
             f"{dialect.label.upper()}_KEYWORDS, "
             f"{dialect.label.upper()}_LEXERS}};"
@@ -24,22 +42,26 @@ def generate_use():
 def generate_dialect_enum():
     """Generate the dialect enum and associated functions."""
     dialects = ",\n    ".join(
-        [dialect.label.capitalize() for dialect in dialect_readout()]
+        [
+            f"{_cfg(dialect, '    ')}{dialect.label.capitalize()}"
+            for dialect in dialect_readout()
+        ]
     )
     dialect_match = ",\n            ".join(
         [
-            f"Dialect::{d.label.capitalize()} => &{d.label.upper()}_LEXERS"
+            f"{_cfg(d, _ARM)}" f"Dialect::{d.label.capitalize()} => &{d.label.upper()}_LEXERS"
             for d in dialect_readout()
         ]
     )
     dialect_reserved_keywords = ",\n            ".join(
         [
-            f"Dialect::{d.label.capitalize()} => &{d.label.upper()}_KEYWORDS"
+            f"{_cfg(d, _ARM)}" f"Dialect::{d.label.capitalize()} => &{d.label.upper()}_KEYWORDS"
             for d in dialect_readout()
         ]
     )
     dialect_get_segments = ",\n            ".join(
         [
+            f"{_cfg(d, _ARM)}"
             f"Dialect::{d.label.capitalize()} => "
             f"crate::dialect::{d.label.lower()}::"
             f"parser::get_{d.label.lower()}_segment_grammar(name)"
@@ -48,6 +70,7 @@ def generate_dialect_enum():
     )
     dialect_get_segment_types = ",\n            ".join(
         [
+            f"{_cfg(d, _ARM)}"
             f"Dialect::{d.label.capitalize()} => "
             f"crate::dialect::{d.label.lower()}::"
             f"parser::get_{d.label.lower()}_segment_type(name)"
@@ -56,6 +79,7 @@ def generate_dialect_enum():
     )
     dialect_get_root_grammars = ",\n            ".join(
         [
+            f"{_cfg(d, _ARM)}"
             f"Dialect::{d.label.capitalize()} => "
             f"crate::dialect::{d.label.lower()}::"
             f"parser::get_{d.label.lower()}_root_grammar()"
@@ -64,6 +88,7 @@ def generate_dialect_enum():
     )
     dialect_strings = ",\n            ".join(
         [
+            f"{_cfg(d, _ARM)}"
             f'"{d.label}" => Ok(Dialect::{d.label.capitalize()})'
             for d in dialect_readout()
         ]

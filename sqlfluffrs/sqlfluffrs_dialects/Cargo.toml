@@ -9,3 +9,65 @@ once_cell = "1.21.4"
 regex = { version = "1.12.3", features = ["perf"] }
 fancy-regex = "0.17.0"
 sqlfluffrs_types = { path = "../sqlfluffrs_types" }
+
+[features]
+# Each dialect but `ansi` is a feature, so a dependent crate can compile only the
+# dialects it uses. `ansi` is always compiled. Keep this list in step with
+# `src/dialect/mod.rs`, which `utils/build_dialects.py` generates.
+default = ["all-dialects"]
+all-dialects = [
+    "athena",
+    "bigquery",
+    "clickhouse",
+    "databricks",
+    "db2",
+    "doris",
+    "duckdb",
+    "exasol",
+    "flink",
+    "greenplum",
+    "hive",
+    "impala",
+    "mariadb",
+    "materialize",
+    "mysql",
+    "oracle",
+    "postgres",
+    "redshift",
+    "snowflake",
+    "soql",
+    "sparksql",
+    "sqlite",
+    "starrocks",
+    "teradata",
+    "trino",
+    "tsql",
+    "vertica",
+]
+athena = []
+bigquery = []
+clickhouse = []
+databricks = []
+db2 = []
+doris = []
+duckdb = []
+exasol = []
+flink = []
+greenplum = []
+hive = []
+impala = []
+mariadb = []
+materialize = []
+mysql = []
+oracle = []
+postgres = []
+redshift = []
+snowflake = []
+soql = []
+sparksql = []
+sqlite = []
+starrocks = []
+teradata = []
+trino = []
+tsql = []
+vertica = []
