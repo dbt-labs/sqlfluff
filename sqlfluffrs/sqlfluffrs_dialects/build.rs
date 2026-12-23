@@ -73,11 +73,23 @@ fn main() {
         println!("cargo:rerun-if-changed={}", src.display());
     }
 
+    // Cargo git checkouts do not preserve meaningful mtimes, so a Makefile-style
+    // staleness check can spuriously regenerate during downstream builds. That
+    // requires a full Python SQLFluff dev environment, which consumers of the
+    // Rust crates should not need. Use committed generated sources by default;
+    // regenerate only when explicitly requested or when the generated entrypoint
+    // is absent.
+    println!("cargo:rerun-if-env-changed=SQLFLUFFRS_REGENERATE_DIALECTS");
+    let force_regeneration = std::env::var_os("SQLFLUFFRS_REGENERATE_DIALECTS").is_some();
+    if mod_rs.exists() && !force_regeneration {
+        return;
+    }
+
     // -----------------------------------------------------------------------
-    // Staleness check: regenerate when mod.rs is absent or older than any
-    // Python source (Makefile-style mtime comparison).
+    // Staleness check: when explicit regeneration is requested, skip the
+    // expensive Python codegen if the generated files are already current.
     // -----------------------------------------------------------------------
-    if !needs_regeneration(&mod_rs, &sources) {
+    if force_regeneration && !needs_regeneration(&mod_rs, &sources) {
         return;
     }
 
