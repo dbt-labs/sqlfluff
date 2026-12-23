@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::slice::Slice;
 
-#[derive(Debug, PartialEq, Clone, Hash, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Clone, Hash, Serialize, Deserialize)]
 pub struct RawFileSlice {
     pub raw: String, // Source string
     pub slice_type: String,
